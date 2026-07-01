@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARIA Director</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { background: #0f172a; color: #e2e8f0; font-family: 'Inter', sans-serif; }
+        .card  { background: #1e293b; border: 1px solid #334155; border-radius: 16px; }
+        .label { display: block; font-size: 11px; font-weight: 600; letter-spacing: .06em;
+                 text-transform: uppercase; color: #64748b; margin-bottom: 6px; }
+        .inp   { width: 100%; background: #0f172a; border: 1px solid #334155; border-radius: 10px;
+                 padding: 10px 14px; font-size: 13px; color: #e2e8f0; outline: none; transition: border-color .15s; }
+        .inp:focus { border-color: #6366f1; }
+        .inp-sm { padding: 7px 12px; font-size: 12px; }
+        .btn   { border-radius: 10px; padding: 10px 18px; font-size: 13px; font-weight: 600;
+                 cursor: pointer; transition: all .15s; border: none; }
+        .btn-primary { background: #6366f1; color: white; }
+        .btn-primary:hover { background: #4f46e5; transform: translateY(-1px); }
+        .btn-sm  { padding: 6px 12px; font-size: 12px; border-radius: 8px; border: 1px solid #334155;
+                   background: #1e293b; color: #94a3b8; cursor: pointer; }
+        .btn-sm:hover { background: #334155; color: #e2e8f0; }
+        .btn-danger { background: #dc2626; color: white; }
+        .btn-danger:hover { background: #b91c1c; }
+        .btn-green  { background: #16a34a; color: white; }
+        .btn-green:hover { background: #15803d; }
+        select.inp { appearance: none; }
+        .chip-kb       { background: #1e3a5f; border: 1px solid #2563eb; color: #93c5fd; }
+        .chip-youtube  { background: #3b1a1a; border: 1px solid #dc2626; color: #fca5a5; }
+        .chip-academic { background: #1a2e1a; border: 1px solid #16a34a; color: #86efac; }
+        .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+                border-radius: 20px; font-size: 11px; font-weight: 600; }
+        .toggle { position: relative; display: inline-block; width: 40px; height: 22px; }
+        .toggle input { opacity: 0; width: 0; height: 0; }
+        .slider-sw { position: absolute; cursor: pointer; inset: 0; background: #334155;
+                     border-radius: 22px; transition: .2s; }
+        .slider-sw:before { content: ""; position: absolute; height: 16px; width: 16px; left: 3px;
+                            bottom: 3px; background: white; border-radius: 50%; transition: .2s; }
+        input:checked + .slider-sw { background: #6366f1; }
+        input:checked + .slider-sw:before { transform: translateX(18px); }
+        .preset-btn { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 14px;
+                      text-align: left; cursor: pointer; transition: all .15s; }
+        .preset-btn:hover { background: #334155; border-color: #475569; transform: translateY(-1px); }
+        .source-row { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; }
+        .section-title { font-size: 13px; font-weight: 700; color: #94a3b8; margin-bottom: 12px;
+                         display: flex; align-items: center; gap-8; padding-bottom: 8px;
+                         border-bottom: 1px solid #1e293b; }
+        .payload-box { background: #0a0f1a; border: 1px solid #1e293b; border-radius: 10px;
+                       padding: 12px; font-size: 11px; color: #64748b; font-family: monospace;
+                       max-height: 140px; overflow-y: auto; white-space: pre-wrap; word-break: break-all; }
+        input[type=range] { accent-color: #6366f1; width: 100%; }
+        .server-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px;
+                        border-radius: 20px; font-size: 11px; font-weight: 700; }
+        .badge-agnes { background: #2d1f6e; border: 1px solid #6366f1; color: #a5b4fc; }
+        .badge-groq  { background: #1a2e1a; border: 1px solid #16a34a; color: #86efac; }
+    </style>
+</head>
+<body class="p-6">
+<div class="max-w-5xl mx-auto space-y-5">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-xl font-bold text-white">ARIA Director</h1>
+            <p class="text-xs text-slate-500 mt-0.5">Wizard of Oz — inject responses directly into Unity</p>
+        </div>
+        <div id="status" class="server-badge badge-agnes">READY</div>
+    </div>
+
+    <!-- ── Row 1: Server Controls ─────────────────────────────── -->
+    <div class="card p-5 space-y-4">
+        <div class="section-title">⚙️ Server Controls</div>
+        <div class="grid grid-cols-2 gap-5">
+
+            <!-- Fast Mode -->
+            <div class="space-y-3">
+                <label class="label">LLM Mode</label>
+                <div class="flex items-center gap-3">
+                    <label class="toggle">
+                        <input type="checkbox" id="fastModeSwitch" onchange="setFastMode(this.checked)">
+                        <span class="slider-sw"></span>
+                    </label>
+                    <span id="fastModeLabel" class="text-sm text-slate-300">Loading...</span>
+                </div>
+                <p class="text-xs text-slate-500">ON = Groq (fast, no thinking) &nbsp;|&nbsp; OFF = Agnes (thinking)</p>
+            </div>
+
+            <!-- Thinking Budget -->
+            <div class="space-y-3" id="budgetSection">
+                <label class="label">Thinking Budget — <span id="budgetDisplay" class="text-indigo-400">128</span> tok</label>
+                <input type="range" id="budgetRange" min="0" max="512" step="16" value="128"
+                       oninput="onBudgetInput(this.value)" onchange="sendBudget(this.value)">
+                <div class="flex justify-between text-xs text-slate-600">
+                    <span>0 off</span><span>32 min</span><span>128 std</span><span>256 deep</span><span>512 max</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ── Row 2: Response Builder ────────────────────────────── -->
+    <div class="card p-5 space-y-5">
+        <div class="section-title">💬 Response Builder</div>
+        <div class="grid grid-cols-2 gap-5">
+
+            <!-- Left column -->
+            <div class="space-y-4">
+                <div>
+                    <label class="label">Primary Action</label>
+                    <select id="action" class="inp">
+                        <option value="none">none</option>
+                        <option value="highlight_part">highlight_part</option>
+                        <option value="spawn_arrow">spawn_arrow</option>
+                        <option value="show_label">show_label</option>
+                        <option value="navigate_to">navigate_to</option>
+                        <option value="teleport_to">teleport_to</option>
+                        <option value="set_transparency">set_transparency</option>
+                        <option value="set_tint">set_tint</option>
+                        <option value="play_animation">play_animation</option>
+                        <option value="pause_animation">pause_animation</option>
+                        <option value="set_anim_speed">set_anim_speed</option>
+                        <option value="warn_hazard">warn_hazard</option>
+                        <option value="trigger_quiz">trigger_quiz</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="label">Target Anchor</label>
+                    <select id="target" class="inp">
+                        <option value="null">null</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="label">Urgency</label>
+                        <select id="urgency" class="inp">
+                            <option value="normal">normal</option>
+                            <option value="high">high</option>
+                            <option value="STOP">STOP</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="label">Inferred State</label>
+                        <select id="inferred_state" class="inp">
+                            <option value="on_track">on_track</option>
+                            <option value="confused">confused</option>
+                            <option value="curious">curious</option>
+                            <option value="struggling">struggling</option>
+                            <option value="reckless">reckless</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right column -->
+            <div class="space-y-4 flex flex-col">
+                <div class="flex-1">
+                    <label class="label">TTS Speech</label>
+                    <textarea id="speech" rows="4" class="inp resize-none" style="height:110px"
+                              placeholder="What ARIA says aloud..."></textarea>
+                </div>
+                <div>
+                    <label class="label">Next Trigger (seconds)</label>
+                    <input id="next_trigger" type="number" value="15" min="0" max="60" class="inp inp-sm">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Row 3: Sources ─────────────────────────────────────── -->
+    <div class="card p-5 space-y-4">
+        <div class="flex items-center justify-between">
+            <div class="section-title" style="margin:0;border:none;padding:0">📎 Source Citations</div>
+            <div class="flex gap-2">
+                <button class="btn-sm btn" onclick="addSource('kb')">+ KB</button>
+                <button class="btn-sm btn" onclick="addSource('youtube')">+ YouTube</button>
+                <button class="btn-sm btn" onclick="addSource('academic')">+ Academic</button>
+                <button class="btn-sm btn" onclick="clearSources()" style="color:#f87171">Clear</button>
+            </div>
+        </div>
+        <div id="sourcesList" class="space-y-2">
+            <p class="text-xs text-slate-600 italic">No sources — click + to add. These appear as chips in the Unity source panel.</p>
+        </div>
+        <div id="sourcesPreview" class="hidden">
+            <label class="label">Preview Chips</label>
+            <div id="sourceChips" class="flex flex-wrap gap-2"></div>
+        </div>
+    </div>
+
+    <!-- ── Row 4: YouTube Segment ─────────────────────────────── -->
+    <div class="card p-5 space-y-4">
+        <div class="flex items-center justify-between">
+            <div class="section-title" style="margin:0;border:none;padding:0">▶️ YouTube Segment (Secondary Action)</div>
+            <label class="toggle">
+                <input type="checkbox" id="youtubeEnabled" onchange="toggleYoutube(this.checked)">
+                <span class="slider-sw"></span>
+            </label>
+        </div>
+        <div id="youtubePanel" class="hidden space-y-3">
+            <div>
+                <label class="label">Video URL</label>
+                <input id="ytUrl" type="text" class="inp" placeholder="https://www.youtube.com/watch?v=...">
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+                <div>
+                    <label class="label">Start (sec)</label>
+                    <input id="ytStart" type="number" value="0" min="0" class="inp inp-sm">
+                </div>
+                <div>
+                    <label class="label">End (sec)</label>
+                    <input id="ytEnd" type="number" value="60" min="0" class="inp inp-sm">
+                </div>
+                <div>
+                    <label class="label">Title</label>
+                    <input id="ytTitle" type="text" value="Video Tutorial" class="inp inp-sm">
+                </div>
+            </div>
+            <p class="text-xs text-slate-500">This fires <code class="text-indigo-400">play_youtube_segment</code> as a secondary action. Unity's PlaybackManager picks it up.</p>
+        </div>
+        <div id="youtubeOff" class="text-xs text-slate-600 italic">Toggle on to attach a YouTube segment to this response.</div>
+    </div>
+
+    <!-- ── Row 5: Agnes Thinking Block ───────────────────────── -->
+    <div class="card p-5 space-y-4">
+        <div class="flex items-center justify-between">
+            <div class="section-title" style="margin:0;border:none;padding:0">🧠 Agnes Thinking Toast</div>
+            <label class="toggle">
+                <input type="checkbox" id="thinkingEnabled" onchange="toggleThinking(this.checked)">
+                <span class="slider-sw"></span>
+            </label>
+        </div>
+        <div id="thinkingPanel" class="hidden">
+            <label class="label">Thinking Text (shown in VR before speech fires)</label>
+            <textarea id="thinkingText" rows="3" class="inp resize-none" style="height:80px"
+                      placeholder="The student is asking about the laser aperture. I should explain the safety distance and why the bracket needs to be raised before energising the laser..."></textarea>
+        </div>
+        <div id="thinkingOff" class="text-xs text-slate-600 italic">Toggle on to inject a thinking toast — tests the ARIAThinkingPanel in Unity.</div>
+    </div>
+
+    <!-- ── Row 6: Send + Payload Preview ──────────────────────── -->
+    <div class="card p-5 space-y-4">
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <label class="label">Payload Preview</label>
+                <div id="payloadPreview" class="payload-box">—</div>
+            </div>
+            <div class="flex flex-col gap-3 justify-end">
+                <button onclick="sendAction()" class="btn btn-primary w-full py-4 text-base">
+                    ▶ Push to Unity
+                </button>
+                <button onclick="updatePreview()" class="btn btn-sm w-full" style="text-align:center">
+                    Refresh Preview
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Row 7: Quick Presets ───────────────────────────────── -->
+    <div class="space-y-3">
+        <label class="label" style="color:#475569">Quick Presets</label>
+        <div class="grid grid-cols-3 gap-3">
+
+            <button class="preset-btn" onclick="preset_highlight()">
+                <div class="text-sm font-bold text-white mb-1">🔦 Highlight Part</div>
+                <div class="text-xs text-slate-500">Highlight + TTS. Tests material swap.</div>
+            </button>
+
+            <button class="preset-btn" onclick="preset_teleport()">
+                <div class="text-sm font-bold text-white mb-1">🚀 Teleport</div>
+                <div class="text-xs text-slate-500">Teleport to laser aperture.</div>
+            </button>
+
+            <button class="preset-btn" onclick="preset_stop()" style="border-color:#7f1d1d">
+                <div class="text-sm font-bold text-red-400 mb-1">🚨 STOP Alarm</div>
+                <div class="text-xs text-slate-500">Urgency STOP + vignette flash.</div>
+            </button>
+
+            <button class="preset-btn" onclick="preset_rag_sources()">
+                <div class="text-sm font-bold text-blue-400 mb-1">📖 RAG Sources</div>
+                <div class="text-xs text-slate-500">Two KB chips in source panel.</div>
+            </button>
+
+            <button class="preset-btn" onclick="preset_academic_sources()">
+                <div class="text-sm font-bold text-green-400 mb-1">📄 Academic Sources</div>
+                <div class="text-xs text-slate-500">Paper citation chip. Tests source panel.</div>
+            </button>
+
+            <button class="preset-btn" onclick="preset_youtube()">
+                <div class="text-sm font-bold text-red-400 mb-1">▶️ YouTube Segment</div>
+                <div class="text-xs text-slate-500">Fires play_youtube_segment. Tests PlaybackManager.</div>
+            </button>
+
+            <button class="preset-btn" onclick="preset_thinking()">
+                <div class="text-sm font-bold text-indigo-400 mb-1">🧠 Thinking Toast</div>
+                <div class="text-xs text-slate-500">Injects _thinking block. Tests ARIAThinkingPanel.</div>
+            </button>
+
+            <button class="preset-btn" onclick="preset_mixed()">
+                <div class="text-sm font-bold text-purple-400 mb-1">✨ Full Response</div>
+                <div class="text-xs text-slate-500">Speech + highlight + KB source + thinking.</div>
+            </button>
+
+            <button class="preset-btn" onclick="preset_clear()">
+                <div class="text-sm font-bold text-slate-400 mb-1">🗑 Clear All</div>
+                <div class="text-xs text-slate-500">Reset form to blank state.</div>
+            </button>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+// ── State ─────────────────────────────────────────────────────────────────────
+const BASE = 'http://localhost:8000';
+let sources = [];
+let fastMode = false;
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+async function init() {
+    await Promise.all([loadManifest(), fetchFastMode(), fetchBudget()]);
+    updatePreview();
+}
+
+async function loadManifest() {
+    try {
+        const res = await fetch(BASE + '/manifest');
+        const manifest = await res.json();
+        const sel = document.getElementById('target');
+        manifest.anchors.forEach(a => {
+            const opt = document.createElement('option');
+            opt.value = a.name;
+            opt.textContent = a.label || a.name;
+            sel.appendChild(opt);
+        });
+    } catch (e) { console.warn('Manifest load failed:', e); }
+}
+
+async function fetchFastMode() {
+    try {
+        const res = await fetch(BASE + '/fast-mode');
+        const d = await res.json();
+        fastMode = d.fast_mode;
+        document.getElementById('fastModeSwitch').checked = fastMode;
+        refreshFastModeUI();
+    } catch(e) { console.warn('fast-mode fetch failed'); }
+}
+
+async function fetchBudget() {
+    try {
+        const res = await fetch(BASE + '/settings/thinking-budget');
+        const d = await res.json();
+        const v = d.thinking_budget;
+        document.getElementById('budgetRange').value = v;
+        document.getElementById('budgetDisplay').textContent = v;
+    } catch(e) { console.warn('budget fetch failed'); }
+}
+
+// ── Fast Mode ─────────────────────────────────────────────────────────────────
+async function setFastMode(enabled) {
+    try {
+        await fetch(BASE + '/fast-mode', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ enabled })
+        });
+        fastMode = enabled;
+        refreshFastModeUI();
+    } catch(e) {
+        alert('Could not reach server: ' + e.message);
+        document.getElementById('fastModeSwitch').checked = !enabled;
+    }
+}
+
+function refreshFastModeUI() {
+    const label  = document.getElementById('fastModeLabel');
+    const badge  = document.getElementById('status');
+    const budget = document.getElementById('budgetSection');
+    const range  = document.getElementById('budgetRange');
+
+    if (fastMode) {
+        label.innerHTML = '<span style="color:#86efac;font-weight:700">Groq (Fast)</span>';
+        badge.className = 'server-badge badge-groq';
+        badge.textContent = 'GROQ';
+        budget.style.opacity = '0.35';
+        range.disabled = true;
+    } else {
+        label.innerHTML = '<span style="color:#a5b4fc;font-weight:700">Agnes (Thinking)</span>';
+        badge.className = 'server-badge badge-agnes';
+        badge.textContent = 'AGNES';
+        budget.style.opacity = '1';
+        range.disabled = false;
+    }
+}
+
+// ── Thinking Budget ───────────────────────────────────────────────────────────
+let budgetTimer = null;
+function onBudgetInput(v) {
+    document.getElementById('budgetDisplay').textContent = v;
+}
+
+async function sendBudget(v) {
+    if (fastMode) return;
+    clearTimeout(budgetTimer);
+    budgetTimer = setTimeout(async () => {
+        try {
+            await fetch(BASE + '/settings/thinking-budget', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ budget: parseInt(v) })
+            });
+        } catch(e) { console.warn('budget send failed:', e); }
+    }, 300);
+}
+
+// ── Sources ───────────────────────────────────────────────────────────────────
+function addSource(origin) {
+    const id = Date.now();
+    sources.push({ id, title: '', origin, reference: '' });
+    renderSources();
+    updatePreview();
+}
+
+function removeSource(id) {
+    sources = sources.filter(s => s.id !== id);
+    renderSources();
+    updatePreview();
+}
+
+function clearSources() {
+    sources = [];
+    renderSources();
+    updatePreview();
+}
+
+function sourceField(id, field, value) {
+    const s = sources.find(s => s.id === id);
+    if (s) s[field] = value;
+    renderChips();
+    updatePreview();
+}
+
+function renderSources() {
+    const list = document.getElementById('sourcesList');
+    if (sources.length === 0) {
+        list.innerHTML = '<p class="text-xs text-slate-600 italic">No sources — click + to add.</p>';
+        document.getElementById('sourcesPreview').classList.add('hidden');
+        return;
+    }
+    list.innerHTML = sources.map(s => `
+        <div class="source-row grid grid-cols-12 gap-2 items-center">
+            <div class="col-span-1">
+                <span class="chip ${chipClass(s.origin)}">${s.origin}</span>
+            </div>
+            <div class="col-span-4">
+                <input type="text" class="inp inp-sm" placeholder="Title"
+                       value="${esc(s.title)}" oninput="sourceField(${s.id},'title',this.value)">
+            </div>
+            <div class="col-span-6">
+                <input type="text" class="inp inp-sm" placeholder="Reference URL / DOI (optional)"
+                       value="${esc(s.reference)}" oninput="sourceField(${s.id},'reference',this.value)">
+            </div>
+            <div class="col-span-1 flex justify-end">
+                <button class="btn-sm btn" onclick="removeSource(${s.id})" style="color:#f87171;padding:4px 8px">✕</button>
+            </div>
+        </div>
+    `).join('');
+    document.getElementById('sourcesPreview').classList.remove('hidden');
+    renderChips();
+}
+
+function renderChips() {
+    document.getElementById('sourceChips').innerHTML = sources.map(s =>
+        `<span class="chip ${chipClass(s.origin)}">${s.title || s.origin}</span>`
+    ).join('');
+}
+
+function chipClass(origin) {
+    return { kb: 'chip-kb', youtube: 'chip-youtube', academic: 'chip-academic' }[origin] || 'chip-kb';
+}
+
+function esc(s) { return (s || '').replace(/"/g, '&quot;'); }
+
+// ── YouTube Toggle ────────────────────────────────────────────────────────────
+function toggleYoutube(on) {
+    document.getElementById('youtubePanel').classList.toggle('hidden', !on);
+    document.getElementById('youtubeOff').classList.toggle('hidden', on);
+    updatePreview();
+}
+
+// ── Thinking Toggle ───────────────────────────────────────────────────────────
+function toggleThinking(on) {
+    document.getElementById('thinkingPanel').classList.toggle('hidden', !on);
+    document.getElementById('thinkingOff').classList.toggle('hidden', on);
+    updatePreview();
+}
+
+// ── Build Payload ─────────────────────────────────────────────────────────────
+function buildPayload() {
+    const payload = {
+        speech:               document.getElementById('speech').value,
+        action:               document.getElementById('action').value,
+        target:               document.getElementById('target').value === 'null' ? null : document.getElementById('target').value,
+        urgency:              document.getElementById('urgency').value,
+        inferred_state:       document.getElementById('inferred_state').value,
+        next_trigger_seconds: parseInt(document.getElementById('next_trigger').value) || 15,
+        actions:              [],
+        sources:              sources.map(({ title, origin, reference }) => ({ title, origin, reference })),
+        agent_directive:      null,
+    };
+
+    // YouTube secondary action
+    if (document.getElementById('youtubeEnabled').checked) {
+        const url   = document.getElementById('ytUrl').value.trim();
+        const start = parseFloat(document.getElementById('ytStart').value) || 0;
+        const end   = parseFloat(document.getElementById('ytEnd').value) || 60;
+        const title = document.getElementById('ytTitle').value.trim() || 'Video Tutorial';
+        if (url) {
+            payload.actions.push({
+                type:       'play_youtube_segment',
+                target:     null,
+                params_json: JSON.stringify({ url, start_sec: start, end_sec: end, title }),
+            });
+            // Also add as YouTube source chip if not already there
+            if (!payload.sources.some(s => s.origin === 'youtube')) {
+                payload.sources.push({ title, origin: 'youtube', reference: url });
+            }
+        }
+    }
+
+    // Agnes thinking block
+    if (document.getElementById('thinkingEnabled').checked) {
+        const text = document.getElementById('thinkingText').value.trim();
+        if (text) payload._thinking = text;
+    }
+
+    return payload;
+}
+
+function updatePreview() {
+    const p = buildPayload();
+    document.getElementById('payloadPreview').textContent = JSON.stringify(p, null, 2);
+}
+
+// ── Send ──────────────────────────────────────────────────────────────────────
+async function sendAction() {
+    const badge = document.getElementById('status');
+    const payload = buildPayload();
+
+    badge.textContent = 'SENDING...';
+    badge.className = 'server-badge';
+    badge.style.background = '#1e293b';
+    badge.style.borderColor = '#6366f1';
+    badge.style.color = '#a5b4fc';
+
+    try {
+        const res = await fetch(BASE + '/director/enqueue', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        badge.textContent = `QUEUED (${data.queue_size})`;
+        badge.style.background = '#1a2e1a';
+        badge.style.borderColor = '#16a34a';
+        badge.style.color = '#86efac';
+        setTimeout(refreshFastModeUI, 2000);
+    } catch (e) {
+        badge.textContent = 'ERROR';
+        badge.style.background = '#3b1a1a';
+        badge.style.borderColor = '#dc2626';
+        badge.style.color = '#fca5a5';
+    }
+}
+
+// ── Presets ───────────────────────────────────────────────────────────────────
+function preset_clear() {
+    document.getElementById('speech').value = '';
+    document.getElementById('action').value = 'none';
+    document.getElementById('target').value = 'null';
+    document.getElementById('urgency').value = 'normal';
+    document.getElementById('inferred_state').value = 'on_track';
+    document.getElementById('next_trigger').value = '15';
+    document.getElementById('youtubeEnabled').checked = false;
+    document.getElementById('thinkingEnabled').checked = false;
+    toggleYoutube(false); toggleThinking(false);
+    clearSources();
+    updatePreview();
+}
+
+function preset_highlight() {
+    preset_clear();
+    document.getElementById('action').value = 'highlight_part';
+    document.getElementById('speech').value = 'Take a close look at this component.';
+    updatePreview();
+}
+
+function preset_teleport() {
+    preset_clear();
+    document.getElementById('action').value = 'teleport_to';
+    document.getElementById('speech').value = "Let me bring you closer so you can see the detail.";
+    // pick first non-null target
+    const sel = document.getElementById('target');
+    if (sel.options.length > 1) sel.selectedIndex = 1;
+    updatePreview();
+}
+
+function preset_stop() {
+    preset_clear();
+    document.getElementById('action').value = 'warn_hazard';
+    document.getElementById('speech').value = 'Stop! Step away from the laser aperture immediately!';
+    document.getElementById('urgency').value = 'STOP';
+    document.getElementById('inferred_state').value = 'reckless';
+    updatePreview();
+}
+
+function preset_rag_sources() {
+    preset_clear();
+    document.getElementById('speech').value = 'According to the machine manual, the build chamber maintains an inert argon atmosphere to prevent oxidation of reactive metal powders.';
+    sources = [
+        { id: 1, title: 'Aconity3D Manual — Build Chamber', origin: 'kb', reference: '' },
+        { id: 2, title: 'Argon Safety Sheet',              origin: 'kb', reference: '' },
+    ];
+    renderSources(); updatePreview();
+}
+
+function preset_academic_sources() {
+    preset_clear();
+    document.getElementById('speech').value = 'Keyhole porosity forms when laser energy density is too high, causing deep vaporisation cavities that collapse and trap gas.';
+    sources = [
+        { id: 1, title: 'Keyhole Porosity in LPBF — Cunningham et al.', origin: 'academic', reference: 'https://doi.org/10.1126/science.aav4687' },
+    ];
+    renderSources(); updatePreview();
+}
+
+function preset_youtube() {
+    preset_clear();
+    document.getElementById('speech').value = "I found a relevant tutorial. Watch this segment — it shows the recoater spreading powder across the build plate.";
+    document.getElementById('youtubeEnabled').checked = true;
+    toggleYoutube(true);
+    document.getElementById('ytUrl').value = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
+    document.getElementById('ytStart').value = '30';
+    document.getElementById('ytEnd').value  = '90';
+    document.getElementById('ytTitle').value = 'LPBF Powder Spreading Process';
+    updatePreview();
+}
+
+function preset_thinking() {
+    preset_clear();
+    document.getElementById('speech').value = 'The recoater aligns the powder layer to exactly 30 microns before each laser pass.';
+    document.getElementById('thinkingEnabled').checked = true;
+    toggleThinking(true);
+    document.getElementById('thinkingText').value = 'The student is asking about recoater alignment. This is a procedural step — I should give a precise answer about layer thickness and alignment tolerance without redirecting to a safety topic. The manual states 30µm standard layer thickness for this machine.';
+    updatePreview();
+}
+
+function preset_mixed() {
+    preset_clear();
+    document.getElementById('speech').value = 'The build chamber fills with argon before each job to keep oxygen below 0.1% — otherwise the titanium powder would oxidise and ruin the part.';
+    document.getElementById('action').value = 'highlight_part';
+    sources = [
+        { id: 1, title: 'Aconity3D Manual — Gas System', origin: 'kb', reference: '' },
+    ];
+    renderSources();
+    document.getElementById('thinkingEnabled').checked = true;
+    toggleThinking(true);
+    document.getElementById('thinkingText').value = 'Good conceptual question about inert gas. RAG returned a relevant chunk. I should explain the chemistry briefly and highlight the gas system component.';
+    updatePreview();
+}
+
+// ── Live preview on any input change ─────────────────────────────────────────
+document.addEventListener('input', e => {
+    const watched = ['speech','action','target','urgency','inferred_state','next_trigger','ytUrl','ytStart','ytEnd','ytTitle','thinkingText'];
+    if (watched.includes(e.target.id)) updatePreview();
+});
+
+init();
+</script>
+</body>
+</html>

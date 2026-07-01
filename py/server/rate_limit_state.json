@@ -1,0 +1,71 @@
+{
+  "llm": {
+    "tpm": {
+      "limit": 30000,
+      "used": 0,
+      "reset_at": 0.0,
+      "avg_per_call": 2492.8300969254005,
+      "call_count": 18
+    },
+    "tpd": {
+      "limit": 500000,
+      "used": 0,
+      "reset_at": 0.0,
+      "avg_per_call": 2492.8300969254005,
+      "call_count": 18
+    },
+    "rpm": {
+      "limit": 1000,
+      "used": 0,
+      "reset_at": 0.0,
+      "avg_per_call": 0.0,
+      "call_count": 0
+    }
+  },
+  "tts": {
+    "tpm": {
+      "limit": 1200,
+      "used": 294,
+      "reset_at": 1782859458.38068,
+      "avg_per_call": 80.51224433288336,
+      "call_count": 59
+    },
+    "tpd": {
+      "limit": 3600,
+      "used": 939,
+      "reset_at": 1782921975.893353,
+      "avg_per_call": 80.51224433288336,
+      "call_count": 59
+    },
+    "rpm": {
+      "limit": 100,
+      "used": 9,
+      "reset_at": 1782862763.030705,
+      "avg_per_call": 0.0,
+      "call_count": 0
+    }
+  },
+  "stt": {
+    "tpm": {
+      "limit": 0,
+      "used": 14,
+      "reset_at": 0.0,
+      "avg_per_call": 1.0,
+      "call_count": 14
+    },
+    "tpd": {
+      "limit": 0,
+      "used": 0,
+      "reset_at": 0.0,
+      "avg_per_call": 1.0,
+      "call_count": 14
+    },
+    "rpm": {
+      "limit": 2000,
+      "used": 0,
+      "reset_at": 0.0,
+      "avg_per_call": 0.0,
+      "call_count": 0
+    }
+  }
+}

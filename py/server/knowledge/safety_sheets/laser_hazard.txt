@@ -1,0 +1,55 @@
+LASER SAFETY — CLASS 4 HIGH-POWER FIBER LASER
+
+HAZARD CLASSIFICATION
+The Aconity3D laser is a CLASS 4 HAZARD. The beam is capable of causing:
+- Instantaneous irreversible blindness
+- Severe eye tissue damage (cornea, lens, retina)
+- Skin burns (instantaneous at high power levels)
+- Ignition of flammable materials in the beam path
+
+LASER SPECIFICATIONS
+- Wavelength: 1064 nm (near-infrared, invisible to the naked eye)
+- Peak power: 400 W (pulse mode) or 200 W (continuous mode)
+- Beam divergence: 2 mrad (highly focused, ~0.2 mm diameter at aperture)
+- Exposure limit for safe eye exposure: < 1 second at half power
+
+DANGER ZONES
+- DIRECT HAZARD: Within 1 metre of the laser aperture opening (above the build chamber interior)
+- REFLECTIVE HAZARD: Shiny surfaces (metal parts, polished glass, watches, rings) can redirect the beam unexpectedly
+- SECONDARY HAZARD: Spatter and metal micro-particles ejected during laser interaction can ricochet at high speed
+
+LASER PROTECTION BRACKET — CRITICAL STEP
+The laser protection bracket must be raised and locked into the UP position before the laser arms.
+- Failure to raise the bracket is a safety violation and will allow potential laser exposure through the aperture zone.
+- The bracket should click audibly into the locked-up position.
+- Do not proceed to the control panel step until the bracket is confirmed secure.
+- Do NOT lower the bracket while the machine is in an armed or printing state.
+
+SAFETY RULES — MANDATORY
+1. NEVER look directly into the laser aperture or through the build chamber lid while the machine is armed
+2. DO NOT place any reflective object in front of the laser aperture
+3. DO NOT disable or bypass laser interlocks (lid sensors, emergency stop circuit)
+4. Laser-protective eyewear (OD 6+ at 1064 nm) must be accessible near the machine (not required during normal enclosed operation but required for any maintenance with covers removed)
+5. Never reach toward the aperture zone while the laser status indicator on the control panel is lit
+
+OPERATIONAL SAFETY
+- Before starting a build, confirm that the build chamber lid is fully closed and latched
+- Confirm the laser protection bracket is raised and locked before pressing Begin on the control panel
+- The laser will not fire unless the chamber is sealed and the inert gas atmosphere is established
+- Once the build begins, DO NOT open the chamber lid until the cooldown period is complete
+
+EMERGENCY STOP
+- Press the red emergency stop button on the front of the machine to halt laser firing immediately
+- After pressing emergency stop, the machine must cool for at least 15 minutes before restarting
+- Twist the button clockwise to release the emergency stop when you are ready to resume
+- Document the incident (reason, time, operator name) in the machine log
+
+MAINTENANCE HAZARDS
+- Cleaning or inspecting the laser aperture window requires specialised training and laser-rated protective equipment
+- Do NOT attempt to adjust the laser optics or beam path without factory authorisation
+- All maintenance must be performed with the machine in standby mode (emergency stop engaged, laser disabled, chamber cooled)
+
+LONG-TERM EXPOSURE EFFECTS
+- Chronic exposure to laser-generated metal aerosol (fine metallic vapour and fumes) can cause pulmonary issues
+- Ensure room ventilation and fume extraction are operating during multi-hour builds
+- Take breaks every 2 hours to allow residual aerosol to clear from the breathing zone

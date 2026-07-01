@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARIA Tester</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        brand: { 50: '#eff6ff', 100: '#dbeafe', 500: '#3b82f6', 600: '#2563eb' },
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #f8fafc; color: #0f172a; }
+        .glass { background:#fff; border:1px solid #e2e8f0; box-shadow:0 4px 6px -1px rgba(0,0,0,.05),0 2px 4px -1px rgba(0,0,0,.03); }
+        .glow  { box-shadow:0 4px 14px 0 rgba(59,130,246,.39); }
+        .input-glass { background:#fff; border:1px solid #cbd5e1; transition:all .2s; box-shadow:0 1px 2px 0 rgba(0,0,0,.05); }
+        .input-glass:focus { border-color:#3b82f6; box-shadow:0 0 0 3px rgba(59,130,246,.15); outline:none; }
+        .loader { border:3px solid rgba(59,130,246,.2); border-top-color:#3b82f6; border-radius:50%; width:18px; height:18px; animation:spin 1s linear infinite; display:inline-block; }
+        @keyframes spin { to { transform:rotate(360deg); } }
+        pre code.hljs { border-radius:.5rem; padding:1rem; background:#f8fafc !important; border:1px solid #e2e8f0; }
+
+        /* Thinking panel */
+        #thinkingPanel {
+            background: #0a0f1a;
+            border: 1px solid #1a3a3a;
+            border-radius: 1rem;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        #thinkingPanel.visible { display: flex; }
+        #thinkingHeader {
+            padding: .6rem 1rem;
+            background: #0d1a1a;
+            border-bottom: 1px solid #1a3a3a;
+            display: flex;
+            align-items: center;
+            gap: .6rem;
+            font-size: .72rem;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #00bfb8;
+        }
+        #thinkingBody {
+            flex: 1;
+            overflow-y: auto;
+            padding: .9rem 1rem;
+            font-family: 'Inter', monospace;
+            font-size: .78rem;
+            line-height: 1.65;
+            color: #8ecfc9;
+            white-space: pre-wrap;
+            word-break: break-word;
+            max-height: 320px;
+        }
+        #thinkingStatus {
+            padding: .4rem 1rem;
+            font-size: .68rem;
+            color: #3a6a68;
+            border-top: 1px solid #1a3a3a;
+            background: #0d1a1a;
+        }
+        .pulse-dot {
+            width: 7px; height: 7px;
+            background: #00bfb8;
+            border-radius: 50%;
+            animation: pulse 1.2s ease-in-out infinite;
+        }
+        @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.7)} }
+    </style>
+</head>
+<body class="p-8">
+
+<div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+    <!-- Controls -->
+    <div class="lg:col-span-4 space-y-6">
+        <div class="glass p-8 rounded-2xl">
+            <div class="flex items-center gap-4 mb-8 pb-6 border-b border-slate-100">
+                <div class="w-12 h-12 rounded-full bg-brand-500 flex items-center justify-center glow">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-900">ARIA Simulator</h1>
+                    <p class="text-sm text-slate-500 font-medium">Test backend logic instantly</p>
+                </div>
+            </div>
+
+            <div class="space-y-5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Student Utterance</label>
+                    <textarea id="utterance" rows="3" class="w-full input-glass rounded-xl p-3.5 text-sm text-slate-900 resize-none leading-relaxed" placeholder="e.g. How does the recoater work?"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Trigger Reason</label>
+                    <select id="trigger_reason" class="w-full input-glass rounded-xl p-3.5 text-sm text-slate-900 appearance-none">
+                        <option value="STUDENT_SPEAKS">STUDENT_SPEAKS</option>
+                        <option value="IDLE">IDLE</option>
+                        <option value="HAZARD_NEAR">HAZARD_NEAR</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Machine State</label>
+                        <select id="machine_state" class="w-full input-glass rounded-xl p-3.5 text-sm text-slate-900 appearance-none"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Gaze Target</label>
+                        <select id="gaze_target" class="w-full input-glass rounded-xl p-3.5 text-sm text-slate-900 appearance-none"></select>
+                    </div>
+                </div>
+
+                <!-- Stream toggle -->
+                <label class="flex items-center gap-3 cursor-pointer select-none pt-1">
+                    <div class="relative">
+                        <input type="checkbox" id="streamToggle" class="sr-only" checked>
+                        <div class="w-10 h-5 bg-slate-200 rounded-full transition peer-checked:bg-brand-500" id="toggleBg"></div>
+                        <div class="absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform" id="toggleThumb"></div>
+                    </div>
+                    <span class="text-sm font-medium text-slate-600">Stream thinking (<code class="text-xs bg-slate-100 px-1 rounded">/ask-stream</code>)</span>
+                </label>
+
+                <button onclick="sendRequest()" id="sendBtn" class="w-full bg-brand-500 hover:bg-brand-600 text-white font-semibold py-3.5 px-4 rounded-xl transition-all duration-200 transform hover:translate-y-[-2px] flex justify-center items-center gap-2 mt-2 glow shadow-md">
+                    <span>Send to ARIA</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Quick Prompts -->
+        <div class="glass p-6 rounded-2xl space-y-3">
+            <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Quick Scenarios</h3>
+            <button onclick="fill('How does the powder keep reappearing after the laser works?','STUDENT_SPEAKS','idle','recoater')"  class="w-full text-left text-sm font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 p-3 rounded-xl border border-slate-200 transition">🔁 Recoater question</button>
+            <button onclick="fill('Can you search scholar for recent papers on SLM thermal gradients?','STUDENT_SPEAKS','idle','none')" class="w-full text-left text-sm font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 p-3 rounded-xl border border-slate-200 transition">🎓 Academic Search</button>
+            <button onclick="fill('How do I start the build process?','STUDENT_SPEAKS','idle','build_chamber_lid')"                    class="w-full text-left text-sm font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 p-3 rounded-xl border border-slate-200 transition">👀 Contextual (Gaze)</button>
+            <button onclick="fill('','HAZARD_NEAR','printing','laser_aperture')"                                                       class="w-full text-left text-sm font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 p-3 rounded-xl border border-slate-200 transition">🚨 Hazard Warning</button>
+        </div>
+    </div>
+
+    <!-- Right panel -->
+    <div class="lg:col-span-8 flex flex-col gap-4" style="max-height:90vh;">
+
+        <!-- Thinking panel (hidden until streaming) -->
+        <div id="thinkingPanel">
+            <div id="thinkingHeader">
+                <div class="pulse-dot" id="pulseDot"></div>
+                <span id="thinkingLabel">ARIA IS THINKING...</span>
+                <span id="thinkingTimer" class="ml-auto font-normal opacity-60"></span>
+            </div>
+            <div id="thinkingBody"></div>
+            <div id="thinkingStatus"></div>
+        </div>
+
+        <!-- Response panel -->
+        <div class="glass rounded-2xl flex flex-col overflow-hidden flex-1">
+            <div class="border-b border-slate-100 p-5 flex justify-between items-center bg-white flex-shrink-0">
+                <h2 class="text-sm font-bold text-slate-700 flex items-center gap-2 uppercase tracking-wider">
+                    <svg class="w-4 h-4 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    Server Response
+                </h2>
+                <div id="status" class="text-xs font-semibold tracking-wide text-slate-400 px-3 py-1 bg-slate-50 rounded-full border border-slate-200">AWAITING INPUT</div>
+            </div>
+            <div class="flex-1 overflow-auto p-5 bg-[#f8fafc]">
+                <pre><code id="jsonResponse" class="language-json">{}</code></pre>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+const sessionId = "web_test_" + Math.random().toString(36).substring(2, 9);
+
+// ── Toggle UI wiring ──────────────────────────────────────────────────────────
+const streamToggle = document.getElementById('streamToggle');
+const toggleBg     = document.getElementById('toggleBg');
+const toggleThumb  = document.getElementById('toggleThumb');
+
+function syncToggle() {
+    if (streamToggle.checked) {
+        toggleBg.classList.replace('bg-slate-200', 'bg-brand-500');
+        toggleThumb.style.transform = 'translateX(20px)';
+    } else {
+        toggleBg.classList.replace('bg-brand-500', 'bg-slate-200');
+        toggleThumb.style.transform = 'translateX(0)';
+    }
+}
+streamToggle.addEventListener('change', syncToggle);
+syncToggle();
+
+// ── Manifest loader ───────────────────────────────────────────────────────────
+async function loadManifest() {
+    try {
+        const res = await fetch('http://localhost:8000/manifest');
+        const manifest = await res.json();
+        const stateSelect = document.getElementById('machine_state');
+        manifest.machine_states.forEach(s => {
+            const o = document.createElement('option'); o.value = s.name; o.textContent = s.name;
+            stateSelect.appendChild(o);
+        });
+        const gazeSelect = document.getElementById('gaze_target');
+        [{ name:'none', label:'none' }, ...manifest.anchors].forEach(a => {
+            const o = document.createElement('option'); o.value = a.name; o.textContent = a.label || a.name;
+            gazeSelect.appendChild(o);
+        });
+    } catch (e) { console.error('Manifest load failed:', e); }
+}
+loadManifest();
+
+function fill(utterance, trigger, machine, gaze) {
+    document.getElementById('utterance').value     = utterance;
+    document.getElementById('trigger_reason').value = trigger;
+    document.getElementById('machine_state').value  = machine;
+    document.getElementById('gaze_target').value    = gaze;
+}
+
+// ── Thinking panel helpers ────────────────────────────────────────────────────
+let _timerInterval = null;
+let _thinkingBuf   = '';
+
+function showThinkingPanel() {
+    _thinkingBuf = '';
+    document.getElementById('thinkingBody').textContent   = '';
+    document.getElementById('thinkingStatus').textContent = '';
+    document.getElementById('thinkingLabel').textContent  = 'ARIA IS THINKING...';
+    document.getElementById('pulseDot').style.display     = 'block';
+    document.getElementById('thinkingPanel').classList.add('visible');
+
+    const start = Date.now();
+    _timerInterval = setInterval(() => {
+        document.getElementById('thinkingTimer').textContent =
+            ((Date.now() - start) / 1000).toFixed(1) + 's';
+    }, 100);
+}
+
+function appendThinking(chunk) {
+    _thinkingBuf += chunk;
+    const el = document.getElementById('thinkingBody');
+    el.textContent = _thinkingBuf;
+    el.scrollTop   = el.scrollHeight;
+}
+
+function setStatus(text) {
+    document.getElementById('thinkingStatus').textContent = text;
+}
+
+function hideThinkingPanel() {
+    clearInterval(_timerInterval);
+    document.getElementById('pulseDot').style.display    = 'none';
+    document.getElementById('thinkingLabel').textContent = 'ARIA THOUGHT FOR';
+}
+
+// ── Main send ─────────────────────────────────────────────────────────────────
+async function sendRequest() {
+    const status        = document.getElementById('status');
+    const responseBlock = document.getElementById('jsonResponse');
+    const sendBtn       = document.getElementById('sendBtn');
+
+    const payload = {
+        session_id:    sessionId,
+        trigger_reason: document.getElementById('trigger_reason').value,
+        machine_state:  document.getElementById('machine_state').value,
+        utterance:      document.getElementById('utterance').value,
+        gaze: { target: document.getElementById('gaze_target').value, dwell_time: 2.5 },
+        hazard: { near: document.getElementById('trigger_reason').value === 'HAZARD_NEAR', zone: 'laser_aperture' },
+    };
+
+    sendBtn.disabled = true;
+    responseBlock.textContent = '{}';
+    hljs.highlightElement(responseBlock);
+    const startTime = Date.now();
+
+    if (streamToggle.checked) {
+        await sendStreaming(payload, status, responseBlock, startTime);
+    } else {
+        await sendPlain(payload, status, responseBlock, startTime);
+    }
+
+    sendBtn.disabled = false;
+}
+
+// ── Streaming path (/ask-stream) ──────────────────────────────────────────────
+async function sendStreaming(payload, status, responseBlock, startTime) {
+    showThinkingPanel();
+    status.textContent = 'STREAMING...';
+    status.className   = 'text-xs font-semibold tracking-wide text-purple-700 px-3 py-1 bg-purple-50 rounded-full border border-purple-200';
+
+    try {
+        const res = await fetch('http://localhost:8000/ask-stream', {
+            method:  'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body:    JSON.stringify(payload),
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const reader  = res.body.getReader();
+        const decoder = new TextDecoder();
+        let   buf     = '';
+
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            buf += decoder.decode(value, { stream: true });
+            const lines = buf.split('\n');
+            buf = lines.pop(); // keep incomplete last line
+
+            for (const line of lines) {
+                if (!line.startsWith('data: ')) continue;
+                let evt;
+                try { evt = JSON.parse(line.slice(6)); } catch { continue; }
+
+                if (evt.type === 'thinking') {
+                    appendThinking(evt.text);
+                } else if (evt.type === 'status') {
+                    setStatus(evt.text);
+                } else if (evt.type === 'response') {
+                    hideThinkingPanel();
+                    const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
+                    status.textContent = `200 OK · streamed · ${elapsed}s`;
+                    status.className   = 'text-xs font-semibold tracking-wide text-green-700 px-3 py-1 bg-green-50 rounded-full border border-green-200';
+                    try {
+                        const parsed = JSON.parse(evt.text);
+                        responseBlock.textContent = JSON.stringify(parsed, null, 2);
+                    } catch {
+                        responseBlock.textContent = evt.text;
+                    }
+                    hljs.highlightElement(responseBlock);
+                } else if (evt.type === 'error') {
+                    hideThinkingPanel();
+                    status.textContent = 'SERVER ERROR';
+                    status.className   = 'text-xs font-semibold tracking-wide text-red-700 px-3 py-1 bg-red-50 rounded-full border border-red-200';
+                    responseBlock.textContent = JSON.stringify({ error: evt.text }, null, 2);
+                    hljs.highlightElement(responseBlock);
+                }
+            }
+        }
+    } catch (err) {
+        hideThinkingPanel();
+        status.textContent = 'NETWORK ERROR';
+        status.className   = 'text-xs font-semibold tracking-wide text-red-700 px-3 py-1 bg-red-50 rounded-full border border-red-200';
+        responseBlock.textContent = JSON.stringify({ error: err.message }, null, 2);
+        hljs.highlightElement(responseBlock);
+    }
+}
+
+// ── Plain path (/ask) ─────────────────────────────────────────────────────────
+async function sendPlain(payload, status, responseBlock, startTime) {
+    document.getElementById('thinkingPanel').classList.remove('visible');
+    status.textContent = 'POST /ask...';
+    status.className   = 'text-xs font-semibold tracking-wide text-brand-600 px-3 py-1 bg-brand-50 rounded-full border border-brand-200';
+
+    try {
+        const res  = await fetch('http://localhost:8000/ask', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+        });
+        const data    = await res.json();
+        const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
+        status.textContent = `${res.status} OK · ${elapsed}s`;
+        status.className   = res.ok
+            ? 'text-xs font-semibold tracking-wide text-green-700 px-3 py-1 bg-green-50 rounded-full border border-green-200'
+            : 'text-xs font-semibold tracking-wide text-red-700 px-3 py-1 bg-red-50 rounded-full border border-red-200';
+        responseBlock.textContent = JSON.stringify(data, null, 2);
+        hljs.highlightElement(responseBlock);
+    } catch (err) {
+        status.textContent = 'NETWORK ERROR';
+        status.className   = 'text-xs font-semibold tracking-wide text-red-700 px-3 py-1 bg-red-50 rounded-full border border-red-200';
+        responseBlock.textContent = JSON.stringify({ error: err.message }, null, 2);
+        hljs.highlightElement(responseBlock);
+    }
+}
+
+hljs.highlightAll();
+</script>
+</body>
+</html>

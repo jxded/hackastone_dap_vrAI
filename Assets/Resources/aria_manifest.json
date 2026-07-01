@@ -1,0 +1,159 @@
+{
+  "anchors": [
+    {
+      "name": "wiper_recoater",
+      "label": "Recoater (Wiper)"
+    },
+    {
+      "name": "powder_supply_in_build_chamber",
+      "label": "Powder Supply"
+    },
+    {
+      "name": "build_chamber_lid",
+      "label": "Build Chamber Lid"
+    },
+    {
+      "name": "build_plate",
+      "label": "Build Plate"
+    },
+    {
+      "name": "laser_aperture",
+      "label": "Laser Aperture"
+    },
+    {
+      "name": "laser_protection_bracket",
+      "label": "Laser Protection Bracket"
+    },
+    {
+      "name": "control_panel",
+      "label": "Control Panel"
+    },
+    {
+      "name": "emergency_stop_button",
+      "label": "Emergency Stop"
+    },
+    {
+      "name": "inert_gas_tanks",
+      "label": "Inert Gas Tanks"
+    }
+  ],
+  "machine_states": [
+    {
+      "name": "idle",
+      "description": "Machine is powered on with the emergency stop engaged.",
+      "hazard_anchors": [
+        "emergency_stop_button"
+      ],
+      "aria_note": "Machine is idle. Press the emergency stop button to enable operation."
+    },
+    {
+      "name": "setup",
+      "description": "Open the build chamber lid and align the recoater.",
+      "hazard_anchors": [
+        "build_chamber_lid",
+        "wiper_recoater"
+      ],
+      "aria_note": "The build chamber is open. Keep hands clear while positioning the recoater."
+    },
+    {
+      "name": "purging",
+      "description": "The build chamber is closed and the laser assembly moves into position.",
+      "hazard_anchors": [
+        "laser_aperture"
+      ],
+      "aria_note": "The laser assembly is moving. Keep clear of moving components."
+    },
+    {
+      "name": "printing",
+      "description": "Raise the laser protection bracket before operating the machine.",
+      "hazard_anchors": [
+        "laser_aperture",
+        "laser_protection_bracket"
+      ],
+      "aria_note": "Secure the laser protection bracket before continuing."
+    },
+    {
+      "name": "cooldown",
+      "description": "Machine setup is complete and ready for operation from the control panel.",
+      "hazard_anchors": [
+        "control_panel"
+      ],
+      "aria_note": "Use the control panel to continue operating the machine."
+    },
+    {
+      "name": "unloading",
+      "description": "Prototype sequence complete.",
+      "hazard_anchors": [
+        "build_plate"
+      ],
+      "aria_note": "The demonstration is complete."
+    }
+  ],
+  "animation_clips": [
+    "Open",
+    "Close",
+    "MoveLaser",
+    "Protection",
+    "NullZylinder",
+    "WichserMitte",
+    "WichserBack",
+    "WichserKomplett",
+    "FullAnimation"
+  ],
+  "procedure_steps": [
+    {
+      "name": "Release emergency stop",
+      "description": "Press the emergency stop button to enable the machine.",
+      "completion": "interaction",
+      "required_interactions": [
+        "emergency_stop_released"
+      ]
+    },
+    {
+      "name": "Open build chamber",
+      "description": "Open the build chamber lid.",
+      "completion": "interaction",
+      "required_interactions": [
+        "build_chamber_opened"
+      ]
+    },
+    {
+      "name": "Align recoater",
+      "description": "Move the recoater (wiper) into the center and align it.",
+      "completion": "interaction",
+      "required_interactions": [
+        "recoater_aligned"
+      ]
+    },
+    {
+      "name": "Close build chamber",
+      "description": "Close the build chamber lid.",
+      "completion": "interaction",
+      "required_interactions": [
+        "build_chamber_closed"
+      ]
+    },
+    {
+      "name": "Laser positioning",
+      "description": "Wait for the laser assembly to move into position.",
+      "completion": "llm",
+      "required_interactions": []
+    },
+    {
+      "name": "Raise laser protection",
+      "description": "Lift the laser protection bracket into place.",
+      "completion": "interaction",
+      "required_interactions": [
+        "laser_protection_secured"
+      ]
+    },
+    {
+      "name": "Use control panel",
+      "description": "Interact with the control panel to complete the setup.",
+      "completion": "interaction",
+      "required_interactions": [
+        "control_panel_used"
+      ]
+    }
+  ]
+}

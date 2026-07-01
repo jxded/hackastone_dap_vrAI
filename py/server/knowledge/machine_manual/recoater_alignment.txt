@@ -1,0 +1,49 @@
+RECOATER ALIGNMENT AND BUILD CHAMBER SETUP PROCEDURE
+
+PURPOSE
+To correctly prepare the build chamber before a print run — including aligning the wiper recoater and confirming the powder supply is ready.
+
+PREREQUISITES
+- Emergency stop has been released (twisted clockwise — machine is powered).
+- Build chamber lid is open.
+- Previous build plate has been removed and a fresh or reset plate is installed.
+- Powder supply in build chamber is loaded and levelled.
+
+STEP-BY-STEP
+
+1. OPEN THE BUILD CHAMBER LID
+   - Grasp the lid handle and lift upward.
+   - Raise the lid to its full-open position so it stays open on its own.
+   - CAUTION: The lid edge can be sharp — avoid contact with the underside.
+
+2. INSPECT THE BUILD PLATE
+   - Visually confirm the build plate is seated flat in the recess.
+   - Check for residual sintered material from a previous run; remove with a soft brush if present.
+   - Confirm the plate is the correct alloy grade for the scheduled build job.
+
+3. CHECK THE POWDER SUPPLY
+   - Look into the powder supply reservoir on the side of the chamber interior.
+   - Powder should be visible and at or above the fill indicator line.
+   - If powder level is low, top up before proceeding — a part that runs out of powder mid-build is scrapped.
+
+4. ALIGN THE WIPER RECOATER
+   - Locate the recoater blade — the horizontal bar that spans the full width of the build plate.
+   - Using the manual jog control (or the dedicated recoater button), drive the blade to the CENTRE position above the build plate.
+   - The blade should move smoothly without catching; if it stutters, check for powder clumps beneath it.
+   - At centre, the alignment indicator light on the control panel should turn green.
+   - Run a slow manual sweep (left to right, then right to left) to confirm the blade travels the full width without obstruction.
+
+5. CLOSE THE BUILD CHAMBER LID
+   - Lower the lid carefully until it seats flat against the frame.
+   - Engage the lid latch — you should hear a click as it locks.
+   - Tug the lid gently upward to confirm it is locked and will not lift during operation.
+
+COMMON MISTAKES
+- Leaving the recoater off-centre: On the first layer the blade deposits powder unevenly, degrading part quality.
+- Not checking powder supply: A mid-build powder shortage ruins the print and wastes laser time.
+- Closing the lid with the blade in the park (far end) position: Normal; the machine auto-homes the blade on build start, but it is good practice to verify alignment first.
+- Failing to confirm the lid latch: An unsealed chamber will not maintain the inert atmosphere required for laser operation.
+
+AFTER SETUP IS COMPLETE
+- Proceed to the Laser Positioning step — wait for the laser assembly to move into home position automatically.
+- Do NOT open the chamber lid again until the build is complete and the cooldown period has elapsed.

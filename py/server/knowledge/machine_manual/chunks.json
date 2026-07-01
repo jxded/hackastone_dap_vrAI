@@ -1,0 +1,37 @@
+[
+  {
+    "text": "ACONITY3D METAL 3D PRINTER — OPERATOR MANUAL MACHINE OVERVIEW The Aconity3D is an industrial metal powder bed fusion (MPBF) system designed for selective laser melting (SLM) of titanium, aluminum, stainless steel, and other metals. MAIN COMPONENTS - Emergency stop button: RED mushroom button on the front panel — press to halt all systems immediately. Must be released (twisted clockwise) before operation begins. - Build chamber lid: Hinged cover that seals the print enclosure. Must be opened for build preparation and closed before laser operation. - Wiper / Recoater: Horizontal blade that sweeps across the powder bed between layers, depositing and levelling each new powder layer. Must be aligned to the centre position before closing the chamber. - Powder supply in build chamber: Pre-loaded metal powder reservoir inside the build chamber that feeds the recoater mechanism. - Build plate: Removable metal platform inside the chamber on which the part is fabricated layer by layer. - Laser aperture: High-power fiber laser emission point (CLASS 4 LASER — HAZARD). Located above the build chamber interior. - Laser protection bracket: Safety bracket that must be raised and locked into position before the laser is armed. Prevents accidental exposure during the printing phase. - Control",
+    "source": "aconity3d_overview",
+    "chunk_id": "aconity3d_overview_0"
+  },
+  {
+    "text": "point (CLASS 4 LASER — HAZARD). Located above the build chamber interior. - Laser protection bracket: Safety bracket that must be raised and locked into position before the laser is armed. Prevents accidental exposure during the printing phase. - Control panel: Touch interface for parameter adjustment, monitoring, and build start/stop. - Inert gas tanks: Supply compressed inert gas (typically nitrogen or argon) to maintain an oxygen-free atmosphere inside the build chamber during the laser sintering phase. OPERATIONAL SEQUENCE (7 steps) 1. Release emergency stop: Twist the red mushroom button clockwise to release it and enable machine power. 2. Open build chamber: Lift the build chamber lid to access the print bed. 3. Align recoater: Move the wiper blade into the centre position and verify it sweeps cleanly across the full width of the build plate. 4. Close build chamber: Lower the lid and secure the latch so the chamber is sealed. 5. Laser positioning: The laser assembly moves automatically into the home position. Wait until movement stops before proceeding. Do NOT reach into or near the aperture. 6. Raise laser protection bracket: Lift the bracket into the locked-up position to shield the aperture zone before the laser arms. 7. Use",
+    "source": "aconity3d_overview",
+    "chunk_id": "aconity3d_overview_1"
+  },
+  {
+    "text": "the home position. Wait until movement stops before proceeding. Do NOT reach into or near the aperture. 6. Raise laser protection bracket: Lift the bracket into the locked-up position to shield the aperture zone before the laser arms. 7. Use control panel: Confirm build parameters and press Begin on the control panel to start the print job. HAZARD ZONES - Laser aperture zone: CLASS 4 HIGH-POWER BEAM — keep all body parts and reflective objects clear. - Build chamber lid (open): Moving lid and exposed powder bed — keep hands clear while the recoater is positioning. - Laser protection bracket: Must be secured before the laser arms; failure to raise it is a safety violation. - Inert gas supply lines: Pressurised — risk of sudden decompression if disconnected under pressure. Do not kink or crush hoses. - Build plate (post-print): Retains heat for an extended period after the print cycle — do not touch bare-handed until cooldown is confirmed.",
+    "source": "aconity3d_overview",
+    "chunk_id": "aconity3d_overview_2"
+  },
+  {
+    "text": "RECOATER ALIGNMENT AND BUILD CHAMBER SETUP PROCEDURE PURPOSE To correctly prepare the build chamber before a print run — including aligning the wiper recoater and confirming the powder supply is ready. PREREQUISITES - Emergency stop has been released (twisted clockwise — machine is powered). - Build chamber lid is open. - Previous build plate has been removed and a fresh or reset plate is installed. - Powder supply in build chamber is loaded and levelled. STEP-BY-STEP 1. OPEN THE BUILD CHAMBER LID - Grasp the lid handle and lift upward. - Raise the lid to its full-open position so it stays open on its own. - CAUTION: The lid edge can be sharp — avoid contact with the underside. 2. INSPECT THE BUILD PLATE - Visually confirm the build plate is seated flat in the recess. - Check for residual sintered material from a previous run; remove with a soft brush if present. - Confirm the plate is the correct alloy grade for the scheduled build job. 3. CHECK THE POWDER SUPPLY - Look into the powder supply reservoir on the side of the chamber interior. - Powder should be visible and at or above the fill indicator line. -",
+    "source": "recoater_alignment",
+    "chunk_id": "recoater_alignment_0"
+  },
+  {
+    "text": "alloy grade for the scheduled build job. 3. CHECK THE POWDER SUPPLY - Look into the powder supply reservoir on the side of the chamber interior. - Powder should be visible and at or above the fill indicator line. - If powder level is low, top up before proceeding — a part that runs out of powder mid-build is scrapped. 4. ALIGN THE WIPER RECOATER - Locate the recoater blade — the horizontal bar that spans the full width of the build plate. - Using the manual jog control (or the dedicated recoater button), drive the blade to the CENTRE position above the build plate. - The blade should move smoothly without catching; if it stutters, check for powder clumps beneath it. - At centre, the alignment indicator light on the control panel should turn green. - Run a slow manual sweep (left to right, then right to left) to confirm the blade travels the full width without obstruction. 5. CLOSE THE BUILD CHAMBER LID - Lower the lid carefully until it seats flat against the frame. - Engage the lid latch — you should hear a click as it locks. - Tug the lid gently upward to confirm it",
+    "source": "recoater_alignment",
+    "chunk_id": "recoater_alignment_1"
+  },
+  {
+    "text": "CLOSE THE BUILD CHAMBER LID - Lower the lid carefully until it seats flat against the frame. - Engage the lid latch — you should hear a click as it locks. - Tug the lid gently upward to confirm it is locked and will not lift during operation. COMMON MISTAKES - Leaving the recoater off-centre: On the first layer the blade deposits powder unevenly, degrading part quality. - Not checking powder supply: A mid-build powder shortage ruins the print and wastes laser time. - Closing the lid with the blade in the park (far end) position: Normal; the machine auto-homes the blade on build start, but it is good practice to verify alignment first. - Failing to confirm the lid latch: An unsealed chamber will not maintain the inert atmosphere required for laser operation. AFTER SETUP IS COMPLETE - Proceed to the Laser Positioning step — wait for the laser assembly to move into home position automatically. - Do NOT open the chamber lid again until the build is complete and the cooldown period has elapsed.",
+    "source": "recoater_alignment",
+    "chunk_id": "recoater_alignment_2"
+  },
+  {
+    "text": "open the chamber lid again until the build is complete and the cooldown period has elapsed.",
+    "source": "recoater_alignment",
+    "chunk_id": "recoater_alignment_3"
+  }
+]
