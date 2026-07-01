@@ -1,4 +1,5 @@
-!\[Logo](images/hackAstone\_logo\_V1B.png)
+![Logo](images/hackAstone_logo_V1B.png)
+
 
 
 
@@ -6,7 +7,7 @@ This is the readme for the hackastone project.
 
 
 
-\## Idea
+## Idea
 
 
 
